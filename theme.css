@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap');
+:root{
+  --bg:#101114; --card:#1D1A26; --track:#2C2838; --bar:#17151F;
+  --accent:#A78BFA; --text:#F2EFF5; --muted:#AAA2B5;
+  --save:#4ADE80; --delete:#F87171; --gold:#FBBF24; --orange:#FB923C;
+  /* 20 boja aktivnosti */
+  --c01:#A78BFA; --c02:#C084FC; --c03:#E879F9; --c04:#F472B6; --c05:#FB7185;
+  --c06:#F87171; --c07:#FB923C; --c08:#FBBF24; --c09:#FACC15; --c10:#A3E635;
+  --c11:#4ADE80; --c12:#34D399; --c13:#2DD4BF; --c14:#22D3EE; --c15:#38BDF8;
+  --c16:#60A5FA; --c17:#818CF8; --c18:#D6A77A; --c19:#94A3B8; --c20:#F2EFF5;
+}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;text-transform:uppercase;touch-action:pan-x pan-y}
