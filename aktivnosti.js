@@ -17,7 +17,8 @@ async function posleIzmene() {
 
 function formaAktivnosti(a) {                       // bez argumenta = nova
   otvorena = null;
-  let ikona = a?.icon || 'star', boja = a?.color || BOJE[0];
+  const zauzete = new Set(sveAktivnosti.filter(x => !x.archived && x.id !== a?.id).map(x => x.color.toUpperCase()));
+  let ikona = a?.icon || 'star', boja = a?.color || BOJE.find(c => !zauzete.has(c)) || BOJE[0];
   const f = document.createElement('form');
   f.innerHTML = `<h2>${a ? 'Uredi aktivnost' : 'Nova aktivnost'}</h2>
     <label>Naziv<input name="naziv" maxlength="20" required></label>
@@ -40,7 +41,11 @@ function formaAktivnosti(a) {                       // bez argumenta = nova
     return b;
   };
   for (const k in IKONE) dugme(ikone, k, () => ikona = k).innerHTML = `<svg viewBox="0 0 24 24"><path d="${IKONE[k]}"/></svg>`;
-  for (const c of BOJE) dugme(boje, c, () => boja = c).style.background = c;
+  for (const c of BOJE) {
+    const b = dugme(boje, c, () => boja = c);
+    b.style.background = c;
+    if (zauzete.has(c)) { b.disabled = true; b.title = 'Boja je već zauzeta'; }   // zauzeta boja se ne bira
+  }
   oznaci();
 
   el('sloj').replaceChildren(f);
@@ -77,7 +82,13 @@ async function prikaziAktivnosti() {
       b.style.color = a.archived ? 'var(--muted)' : a.color;
       b.addEventListener('click', async () => {
         if (!a.archived) return formaAktivnosti(a);
-        try { await proveri(db.from('activities').update({ archived: false }).eq('id', a.id)); await prikaziAktivnosti(); }
+        try {
+          // ako je njena boja u međuvremenu zauzeta, dobija prvu slobodnu
+          const zauz = new Set(aktivnosti.map(x => x.color.toUpperCase()));
+          const izmena = { archived: false };
+          if (zauz.has(a.color.toUpperCase())) izmena.color = BOJE.find(c => !zauz.has(c)) || a.color;
+          await proveri(db.from('activities').update(izmena).eq('id', a.id)); await prikaziAktivnosti();
+        }
         catch (e) { poruka('Greška: ' + e.message); }
       });
       return b;

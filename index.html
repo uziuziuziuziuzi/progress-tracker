@@ -28,13 +28,12 @@
   :focus-visible{outline:2px solid var(--text);outline-offset:2px}
   #krofne{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   @media(min-width:640px){#krofne{grid-template-columns:repeat(4,1fr)}}
-  .krofna{position:relative;width:100%;max-width:160px;aspect-ratio:1;justify-self:center;padding:0;border:0;border-radius:50%;background:none;color:var(--text)}
+  .krofna{container-type:inline-size;position:relative;width:100%;max-width:160px;aspect-ratio:1;justify-self:center;padding:0;border:0;border-radius:50%;background:none;color:var(--text)}
   .krofna>svg{width:100%;height:100%}
   .sredina{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
   .sredina svg{width:36px;height:36px}
-  .sredina b{font-size:calc(14px*var(--f));max-width:62%;line-height:1.15}
-  .sredina b.dugo{font-size:max(13px,calc(12px*var(--f)))}
-  .sredina .vreme{font-size:calc(28px*var(--f));font-variant-numeric:tabular-nums}
+  .sredina b{font-size:min(calc(14px*var(--f)),calc(66cqw/(var(--n,6)*.72)));white-space:nowrap;line-height:1.15}
+  .sredina .vreme{font-size:min(calc(28px*var(--f)),21cqw);font-variant-numeric:tabular-nums}
   .krofna{cursor:pointer;touch-action:manipulation}
   .krofna .vreme,.krofna.aktivna .sredina svg,.krofna.aktivna .ime{display:none}
   .krofna.aktivna .vreme{display:block}
@@ -47,7 +46,6 @@
   #sloj h2{margin:0;text-align:center;font-size:calc(22px*var(--f));max-width:320px}
   #sloj .krofna{width:260px;max-width:100%;transform:scale(.85);transition:transform .25s}
   #sloj.otvoren .krofna{transform:none}
-  #sloj .krofna .vreme{font-size:calc(52px*var(--f))}
   .red{display:flex;gap:20px}
   .red button{width:68px;height:68px;border-radius:50%;border:0;color:var(--bg);font-weight:700;display:grid;place-items:center;cursor:pointer}
   .red svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -74,8 +72,11 @@
   .brzo{display:flex;gap:8px}
   .brzo button{flex:1}
   #analitika{max-width:420px;margin:0 auto;min-height:70vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
-  #periodi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  #periodi button{min-height:44px;border:0;background:var(--card);color:var(--muted);font-size:13px;cursor:pointer}
+  #periodi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  #periodi button{grid-column:span 2}
+  #periodi [data-tip="sve"]{grid-column:span 1}
+  #periodi [data-tip="zanimljivosti"]{grid-column:span 3}
+  #periodi button{min-height:44px;border:0;background:var(--card);color:var(--muted);font-size:calc(12px*var(--f));cursor:pointer}
   #periodi [data-tip="zanimljivosti"]{color:var(--gold)}
   #periodi button.ovde{outline:2px solid var(--accent);color:var(--text)}
   #periodi [data-tip="zanimljivosti"].ovde{outline-color:var(--gold);color:var(--gold)}
@@ -85,9 +86,9 @@
   .kartica b{display:block;color:var(--text);font-size:calc(24px*var(--f))}
   .dve{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
   .stubici{display:flex;gap:3px;height:160px;margin-top:12px}
-  .stubici span{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
-  .stubici i{width:100%;max-width:28px;background:var(--accent);border-radius:4px 4px 0 0}
-  .stubici small{height:14px;font-size:max(13px,calc(10px*var(--f)));white-space:nowrap}
+  .stubici span{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+  .stubici i{flex:none;width:100%;max-width:28px;height:calc(var(--v)*(100% - 22px));background:var(--accent);border-radius:4px 4px 0 0}
+  .stubici small{flex:none;height:18px;line-height:18px;font-size:max(13px,calc(10px*var(--f)));white-space:nowrap}
   .pita{width:200px;height:200px;margin:14px auto;border-radius:50%}
   .drzi{cursor:pointer}
   .kartica ul{flex-direction:row;flex-wrap:wrap;justify-content:center;list-style:none;display:flex;gap:6px 12px;padding:0;color:var(--text);font-size:max(13px,calc(13px*var(--f)))}
@@ -137,6 +138,13 @@
   .mreza div{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);opacity:.4}
   .mreza div.ima{color:var(--orange);opacity:1}
   .mreza svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #dan-sesije{max-width:420px;margin:16px auto 0;text-align:left}
+  .tocak.siroki{width:100%;height:120px;padding:40px 0;font-size:calc(18px*var(--f));margin:10px 0;
+    background:linear-gradient(transparent 40px,var(--track) 40px 80px,transparent 80px);
+    -webkit-mask-image:linear-gradient(transparent,#000 25% 75%,transparent);mask-image:linear-gradient(transparent,#000 25% 75%,transparent)}
+  .tocak.siroki div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px;font-weight:700}
+  #kalendar{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .izbor button:disabled{opacity:.2;cursor:not-allowed}
   #poruka{min-height:24px;margin-top:16px;color:var(--muted)}
 </style>
 </head>
@@ -162,6 +170,7 @@
     <div id="krofne"></div>
     <button id="gotovo" hidden>Gotovo</button>
     <div id="cilj-dana"><div id="cilj-tekst"></div><div id="cilj-linija"></div></div>
+    <div id="dan-sesije"></div>
     <button id="plus" aria-label="Ručni unos">+</button>
   </section>
 
@@ -172,7 +181,7 @@
     <div id="kalendar" class="dani"></div>
     <div id="dan-unosi"></div>
     <div id="detalji" class="kartica">
-      <div id="cipovi" class="cipovi"></div>
+      <div id="t-akt" class="tocak siroki"></div>
       <div class="tockovi">
         <div><small>Početak</small><div class="par"><div class="tocak" id="t-sati"></div><b>:</b><div class="tocak" id="t-min"></div></div></div>
         <div><small>Trajanje (min)</small><div class="par"><div class="tocak" id="t-trajanje"></div></div></div>

@@ -171,7 +171,7 @@ function krofna(a) {
   dugme.querySelector('.napredak').style.stroke = a.color;
   const ime = dugme.querySelector('.ime');
   ime.textContent = a.name;
-  if (a.name.length > 8) ime.classList.add('dugo');
+  dugme.style.setProperty('--n', Math.max(6, a.name.length));   // CSS po tome skalira naziv
   dugme.addEventListener('click', () => dodir(a.id));
   return dugme;
 }
@@ -201,6 +201,17 @@ function crtajCilj() {
   }));
 }
 
+// Sesije sačuvane danas, isto kao u istoriji. Crta se samo kad se nešto promeni.
+let potpisDana = '';
+function crtajDanas() {
+  const sacuvane = sesije.filter(s => s.status === 'saved' && s.id && s.local_date === danasISO())
+    .sort((a, b) => (b.started_at || '').localeCompare(a.started_at || ''));
+  const potpis = sacuvane.map(s => [s.id, s.activity_id, s.duration_sec, s.started_at].join()).join(';');
+  if (potpis === potpisDana) return;
+  el('dan-sesije').replaceChildren(...sacuvane.map(s => redSesije(s, ucitaj)));
+  potpisDana = potpis;               // pamtimo tek kad je crtanje uspelo
+}
+
 // Menja samo brojke i prstenove; dugmad ostaju ista.
 function osvezi() {
   let ukupno = 0;
@@ -219,8 +230,9 @@ function osvezi() {
     dugme.setAttribute('aria-label', `${a.name}, ${hhmm(danas)}${aktivna?.status === 'running' ? ', radi' : ''}`);
     ukupno += danas;
   }
-  el('danas').textContent = 'Danas ' + hhmm(ukupno);
+  el('danas').textContent = hhmm(ukupno);
   crtajCilj();
+  crtajDanas();
   if (!otvorena) return;
   if (!aktivnaZa(otvorena)) return zatvori();
   const mala = el('krofne').querySelector(`[data-id="${otvorena}"]`);

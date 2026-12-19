@@ -117,7 +117,7 @@ function crtaj() {
     <div class="period"><button data-korak="-1" aria-label="Prethodno">‹</button><b>${P.naslov}</b><button data-korak="1" aria-label="Sledeće">›</button></div>
     ${kartice}
     <div class="kartica">${P.grafik}
-      <div class="stubici drzi">${P.stubici.map(([o, v]) => `<span data-v="${hm(v)}"><i style="height:${v / max * 100}%"></i><small>${o}</small></span>`).join('')}</div></div>
+      <div class="stubici drzi">${P.stubici.map(([o, v]) => `<span data-v="${hm(v)}"><i style="--v:${v / max}"></i><small>${o}</small></span>`).join('')}</div></div>
     <div class="kartica">Udeo aktivnosti
       ${udeo.length ? `<div class="pita drzi" style="background:conic-gradient(${isecci})"></div>` : '<p>Nema podataka za ovaj period.</p>'}
       <ul></ul><div>Ukupno<b>${hm(ukupno)}</b></div></div>`;

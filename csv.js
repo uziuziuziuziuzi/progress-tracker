@@ -108,9 +108,11 @@ el('fajl').addEventListener('change', async () => {
 
 async function uvezi(zaUpis, nove) {
   poruka('Uvozim…');
+  const zauzete = new Set(sveAktivnosti.filter(x => !x.archived).map(x => x.color.toUpperCase()));
+  const slobodna = () => { const c = BOJE.find(x => !zauzete.has(x)) || BOJE[0]; zauzete.add(c); return c; };
   try {
     if (nove.length) await proveri(db.from('activities').insert(nove.map((name, i) =>
-      ({ name, color: BOJE[(sveAktivnosti.length + i) % BOJE.length], sort_order: sveAktivnosti.length + i }))));
+      ({ name, color: slobodna(), sort_order: sveAktivnosti.length + i }))));
     await citajAktivnosti();
     const redovi = zaUpis.map(({ ime, ...d }) => ({ ...d, status: 'saved', source: 'import',
       activity_id: sveAktivnosti.find(a => a.name.toLowerCase() === ime.toLowerCase()).id }));

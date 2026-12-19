@@ -14,28 +14,31 @@ const satMinut = iso => new Date(iso).toLocaleTimeString('sr-Latn-RS',
 
 function formaUnosa(sesija) {            // izmena postojeće sesije
   otvorena = null;
-  let akt = sesija.activity_id, diranoVreme = false;
+  let diranoVreme = false;
   const f = document.createElement('form');
   f.innerHTML = `
     <h2>Izmeni sesiju</h2>
-    <div class="cipovi"></div>
+    <div class="tocak siroki"></div>
     <label>Datum<input name="datum" type="date" required></label>
     <div class="tockovi">
       <div><small>Početak</small><div class="par"><div class="tocak"></div><b>:</b><div class="tocak"></div></div></div>
       <div><small>Trajanje (min)</small><div class="par"><div class="tocak"></div></div></div>
     </div>
     <div class="brzo"><button type="button" class="tiho">Otkaži</button><button>Sačuvaj</button></div>`;
-  cipovi(f.querySelector('.cipovi'), id => akt = id, akt);
   const datum = f.elements.datum;
   datum.max = danasISO(); datum.value = sesija.local_date;
   el('sloj').replaceChildren(f);
   el('sloj').classList.add('otvoren');
 
-  const [sati, min, trajanjeT] = f.querySelectorAll('.tocak');
+  const [sati, min, trajanjeT] = f.querySelectorAll('.tocak:not(.siroki)');
   const minuta = Math.max(1, Math.round(sesija.duration_sec / 60));
   const tS = tocak(sati, 0, 23), tM = tocak(min, 0, 59), tT = tocak(trajanjeT, 1, Math.max(600, minuta));
   const [h, m] = sesija.started_at ? satMinut(sesija.started_at).split(':').map(Number) : [12, 0];
   tS.set(h); tM.set(m); tT.set(minuta);
+  // arhivirana aktivnost ostaje na listi, da se sesija ne bi nesvesno prebacila
+  const lista = aktivnosti.some(a => a.id === sesija.activity_id) ? aktivnosti : [...aktivnosti, sveAktivnosti.find(a => a.id === sesija.activity_id)];
+  const tA = tocakLista(f.querySelector('.siroki'), lista);
+  tA.set(Math.max(0, lista.findIndex(a => a.id === sesija.activity_id)));
 
   f.querySelector('.tiho').addEventListener('click', zatvori);
   f.addEventListener('submit', e => {
@@ -46,7 +49,7 @@ function formaUnosa(sesija) {            // izmena postojeće sesije
       diranoVreme = tS.get() !== h || tM.get() !== m;
       const vreme = sesija.started_at || diranoVreme
         ? [tS.get(), tM.get()].map(n => String(n).padStart(2, '0')).join(':') : '';
-      await upisi(sesija, akt, datum.value, vreme, sek);
+      await upisi(sesija, tA.vrednost().id, datum.value, vreme, sek);
       zatvori();
       if (!el('istorija').hidden) await prikaziIstoriju();
       else if (!el('unos').hidden) await crtajKalendar();

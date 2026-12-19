@@ -12,6 +12,15 @@ const TROFEJI = [ // sati, ikonica
 ];
 
 function crtajZanimljivosti(box) {
+  box.innerHTML = '<div class="tocak siroki" id="zan-filter"></div><div id="zan-sadrzaj"></div>';
+  const stavke = [{ id: null, name: 'Sve', color: 'var(--gold)' }, ...sveAktivnosti];
+  const sadrzaj = box.querySelector('#zan-sadrzaj');
+  const t = tocakLista(box.querySelector('#zan-filter'), stavke, s => { filter = s.id; zanSadrzaj(sadrzaj); });
+  t.set(Math.max(0, stavke.findIndex(s => s.id === filter)));
+  zanSadrzaj(sadrzaj);
+}
+
+function zanSadrzaj(box) {
   if (filter && !sveAktivnosti.some(a => a.id === filter)) filter = null;
   const lista = sveSesije.filter(s => !filter || s.activity_id === filter);
   const ukupno = zbirSek(lista);
@@ -42,7 +51,6 @@ function crtajZanimljivosti(box) {
   const sledeci = TROFEJI[osvojeno]?.[0];
 
   box.innerHTML = `
-    <div class="cipovi filter"></div>
     <div class="kartica trofeji">Trofeji ${osvojeno}/${TROFEJI.length}<b>${hm(ukupno)}</b>
       <div class="mreza">${TROFEJI.map(([h, d]) => `<div class="${ukupno >= h * 3600 ? 'ima' : ''}">
         <svg viewBox="0 0 24 24"><path d="${d}"/></svg>${h} h</div>`).join('')}</div>
@@ -53,14 +61,4 @@ function crtajZanimljivosti(box) {
       ${rekord('Najduža sesija', sesija ? hm(trajanje(sesija)) : '–', sesija ? datum(sesija.local_date) : '')}
       ${rekord('Najčešće', omiljeno[1] ? omiljeno[0] : '–', omiljeno[1] ? 'doba dana' : '')}
     </div>`;
-
-  // filter: "Sve" + po jedno dugme za svaku aktivnost
-  box.querySelector('.filter').append(...[{ id: null, name: 'Sve', color: 'var(--gold)' }, ...sveAktivnosti].map(a => {
-    const b = document.createElement('button');
-    b.textContent = a.name;
-    b.style.setProperty('--boja', a.color);
-    b.classList.toggle('ovde', a.id === filter);
-    b.addEventListener('click', () => { filter = a.id; crtajZanimljivosti(box); });
-    return b;
-  }));
 }
