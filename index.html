@@ -9,144 +9,10 @@
 <link rel="icon" type="image/png" href="ikona.png">
 <link rel="apple-touch-icon" href="ikona.png">
 <meta name="apple-mobile-web-app-title" content="Tracker">
-<link rel="stylesheet" href="theme.css">
-<style>
-  :root{--f:1.4}                /* jedino mesto za veličinu fonta: 1 = staro, 1.4 = 40% veće */
-  body{font-size:calc(16px*var(--f))}
-  main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 20px 32px;text-align:center}
-  h1{font-size:calc(30px*var(--f));margin:4px 0 24px}
-  form{display:flex;flex-direction:column;gap:12px;max-width:320px;margin:0 auto}
-  [hidden]{display:none!important}
-  label,#datum{color:var(--muted);font-size:calc(16px*var(--f))}
-  input,button{font:inherit;text-transform:uppercase;border-radius:14px;box-sizing:border-box}
-  input,form button,#odjava{min-height:52px;border:2px solid var(--track)}
-  input{background:var(--card);color:var(--text);font-size:calc(18px*var(--f));text-align:center}
-  form button{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
-  form button.tiho,#odjava{background:none;border-color:var(--track);color:var(--muted)}
-  #odjava{margin-top:32px;padding:0 24px}
-  button:disabled{opacity:.5}
-  :focus-visible{outline:2px solid var(--text);outline-offset:2px}
-  #krofne{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  @media(min-width:640px){#krofne{grid-template-columns:repeat(4,1fr)}}
-  .krofna{container-type:inline-size;position:relative;width:100%;max-width:160px;aspect-ratio:1;justify-self:center;padding:0;border:0;border-radius:50%;background:none;color:var(--text)}
-  .krofna>svg{width:100%;height:100%}
-  .sredina{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-  .sredina svg{width:36px;height:36px}
-  .sredina b{font-size:min(calc(14px*var(--f)),calc(66cqw/(var(--n,6)*.72)));white-space:nowrap;line-height:1.15}
-  .sredina .vreme{font-size:min(calc(28px*var(--f)),21cqw);font-variant-numeric:tabular-nums}
-  .krofna{cursor:pointer;touch-action:manipulation}
-  .krofna .vreme,.krofna.aktivna .sredina svg,.krofna.aktivna .ime{display:none}
-  .krofna.aktivna .vreme{display:block}
-  .krofna.pauzirana .vreme{color:var(--muted);animation:trepni 1.2s ease-in-out infinite}
-  @keyframes trepni{50%{opacity:.2}}
-  #sloj{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;
-    background:rgba(16,17,20,.6);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);
-    opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
-  #sloj.otvoren{opacity:1;visibility:visible;transition-duration:.25s}
-  #sloj h2{margin:0;text-align:center;font-size:calc(22px*var(--f));max-width:320px}
-  #sloj .krofna{width:260px;max-width:100%;transform:scale(.85);transition:transform .25s}
-  #sloj.otvoren .krofna{transform:none}
-  .red{display:flex;gap:20px}
-  .red button{width:68px;height:68px;border-radius:50%;border:0;color:var(--bg);font-weight:700;display:grid;place-items:center;cursor:pointer}
-  .red svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-  #sloj input{width:140px}
-  @media(prefers-reduced-motion:reduce){#sloj,#sloj .krofna{transition:none!important}}
-  main{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)}
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;background:var(--bar);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
-  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--muted);font-size:max(13px,calc(13px*var(--f)));cursor:pointer}
-  nav button.ovde{color:var(--accent)}
-  nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-  #plus{position:absolute;top:calc(env(safe-area-inset-top) + 24px);right:16px;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);color:var(--accent);font-size:calc(26px*var(--f));cursor:pointer}
-  .meni{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto}
-  .meni button{min-height:56px;border:0;background:var(--card);color:var(--text);cursor:pointer}
-  #sesije{max-width:420px;margin:0 auto;text-align:left}
-  #dan-unosi{text-align:left}
-  .stavka{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:8px}
-  .stavka span{flex:1;display:flex;flex-direction:column}
-  .stavka small{color:var(--muted)}
-  .stavka button{min-height:44px;background:none;border:1px solid var(--track);color:var(--muted);font-size:max(13px,calc(12px*var(--f)));cursor:pointer}
-  #sloj form{width:100%;max-width:360px;max-height:100%;overflow-y:auto;gap:10px}
-  #sloj form h2{text-align:center}
-  #sloj form label{display:flex;flex-direction:column;gap:4px}
-  #sloj form input,#sloj form select{width:100%;min-height:48px;background:var(--card);color:var(--text);border:2px solid var(--track);border-radius:14px;font:inherit;text-align:center}
-  .brzo{display:flex;gap:8px}
-  .brzo button{flex:1}
-  #analitika{max-width:420px;margin:0 auto;min-height:70vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
-  #periodi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-  #periodi button{grid-column:span 2}
-  #periodi [data-tip="sve"]{grid-column:span 1}
-  #periodi [data-tip="zanimljivosti"]{grid-column:span 3}
-  #periodi button{min-height:44px;border:0;background:var(--card);color:var(--muted);font-size:calc(12px*var(--f));cursor:pointer}
-  #periodi [data-tip="zanimljivosti"]{color:var(--gold)}
-  #periodi button.ovde{outline:2px solid var(--accent);color:var(--text)}
-  #periodi [data-tip="zanimljivosti"].ovde{outline-color:var(--gold);color:var(--gold)}
-  .period{display:flex;align-items:center;justify-content:space-between;margin:14px 0;font-size:calc(20px*var(--f))}
-  .period button{width:44px;height:44px;border:0;background:none;color:var(--accent);font-size:calc(28px*var(--f));cursor:pointer}
-  .kartica{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;color:var(--muted)}
-  .kartica b{display:block;color:var(--text);font-size:calc(24px*var(--f))}
-  .dve{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
-  .stubici{display:flex;gap:3px;height:160px;margin-top:12px}
-  .stubici span{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
-  .stubici i{flex:none;width:100%;max-width:28px;height:calc(var(--v)*(100% - 22px));background:var(--accent);border-radius:4px 4px 0 0}
-  .stubici small{flex:none;height:18px;line-height:18px;font-size:max(13px,calc(10px*var(--f)));white-space:nowrap}
-  .pita{width:200px;height:200px;margin:14px auto;border-radius:50%}
-  .drzi{cursor:pointer}
-  .kartica ul{flex-direction:row;flex-wrap:wrap;justify-content:center;list-style:none;display:flex;gap:6px 12px;padding:0;color:var(--text);font-size:max(13px,calc(13px*var(--f)))}
-  .kartica li{border-left:10px solid;padding-left:6px}
-  #balon{position:fixed;z-index:6;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:10px;padding:8px 12px;font-weight:700;pointer-events:none;white-space:nowrap}
-  #unos{max-width:420px;margin:0 auto}
-  .dani{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;color:var(--muted);font-size:max(13px,calc(12px*var(--f)));margin-bottom:6px}
-  #kalendar{margin-bottom:14px}
-  #kalendar button{height:46px;padding:0;border:2px solid transparent;border-radius:12px;background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-  #kalendar button.ovde{border-color:var(--accent)}
-  #kalendar button:disabled{background:none;color:var(--muted)}
-  #kalendar i{width:7px;height:7px;border-radius:50%}
-  .cipovi{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-  .filter button,#unos .cipovi button,#sloj .cipovi button{min-height:40px;padding:0 14px;border:2px solid var(--boja);background:none;color:var(--text);cursor:pointer}
-  .filter button.ovde,#unos .cipovi button.ovde,#sloj .cipovi button.ovde{background:var(--boja);color:var(--bg);font-weight:700}
-  .tockovi{display:flex;justify-content:space-around;margin:16px 0}
-  .par{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px}
-  .par b{display:inline}
-  .tocak{width:64px;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:80px 0;box-sizing:border-box;cursor:pointer;
-    color:var(--text);font-size:calc(24px*var(--f));border-radius:12px;background:linear-gradient(transparent 80px,var(--track) 80px 120px,transparent 120px);
-    -webkit-mask-image:linear-gradient(transparent,#000 35% 65%,transparent);mask-image:linear-gradient(transparent,#000 35% 65%,transparent)}
-  .tocak::-webkit-scrollbar{display:none}
-  .tocak div{height:40px;line-height:40px;scroll-snap-align:center}
-  #dodaj{width:100%;min-height:52px;border:0;background:var(--accent);color:var(--bg);font-weight:700;cursor:pointer}
-  #cilj-dana{max-width:420px;margin:24px auto 0;color:var(--muted);font-size:calc(14px*var(--f))}
-  #cilj-linija{display:flex;height:16px;margin-top:8px;border-radius:8px;overflow:hidden;background:var(--track)}
-  #cilj-linija i{flex:none;height:100%}
-  #cilj-dana.ostvaren{color:var(--gold);font-weight:700}
-  #cilj-dana.ostvaren #cilj-linija{background:var(--gold)}
-  #cilj-dana.ostvaren #cilj-linija i{display:none}
-  #krofne{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .izbor{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-  #sloj .izbor button{width:36px;height:36px;min-height:0;padding:6px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer}
-  #sloj .izbor button.ovde{border-color:var(--text)}
-  .izbor svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2}
-  #sloj form>*{flex:none}
-  .uredjivanje .krofna{touch-action:none;cursor:grab;animation:tresi .28s ease-in-out infinite alternate}
-  .uredjivanje .krofna:nth-child(even){animation-delay:-.14s}
-  @keyframes tresi{from{rotate:-2deg}to{rotate:2deg}}
-  .krofna.vuce{z-index:3;animation:none!important;cursor:grabbing;opacity:.9}
-  @media(prefers-reduced-motion:reduce){.uredjivanje .krofna{animation:none;outline:2px dashed var(--muted)}}
-  #gotovo{margin-top:20px;min-height:44px;padding:0 28px;border:0;border-radius:22px;background:var(--accent);color:var(--bg);font-weight:700;cursor:pointer}
-  .filter{margin:14px 0}
-  .trofeji{border:2px solid var(--gold);color:var(--gold)}
-  .trofeji b{color:var(--gold)}
-  .mreza{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin:14px 0;font-size:max(13px,calc(13px*var(--f)))}
-  .mreza div{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);opacity:.4}
-  .mreza div.ima{color:var(--orange);opacity:1}
-  .mreza svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  #dan-sesije{max-width:420px;margin:16px auto 0;text-align:left}
-  .tocak.siroki{width:100%;height:120px;padding:40px 0;font-size:calc(18px*var(--f));margin:10px 0;
-    background:linear-gradient(transparent 40px,var(--track) 40px 80px,transparent 80px);
-    -webkit-mask-image:linear-gradient(transparent,#000 25% 75%,transparent);mask-image:linear-gradient(transparent,#000 25% 75%,transparent)}
-  .tocak.siroki div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px;font-weight:700}
-  #kalendar{touch-action:pan-y;-webkit-user-select:none;user-select:none}
-  .izbor button:disabled{opacity:.2;cursor:not-allowed}
-  #poruka{min-height:24px;margin-top:16px;color:var(--muted)}
-</style>
+<link rel="preconnect" href="https://uomonomhnidhqltngdsm.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/stil.css">
 </head>
 <body>
 <main>
@@ -165,13 +31,16 @@
   </form>
 
   <section id="home" hidden>
-    <div id="datum"></div>
-    <h1 id="danas"></h1>
-    <div id="krofne"></div>
-    <button id="gotovo" hidden>Gotovo</button>
-    <div id="cilj-dana"><div id="cilj-tekst"></div><div id="cilj-linija"></div></div>
-    <div id="dan-sesije"></div>
-    <button id="plus" aria-label="Ručni unos">+</button>
+    <div class="sred">
+      <div class="glava">
+        <div><div id="datum"></div><h1 id="danas"></h1></div>
+        <button id="plus" class="okruglo" aria-label="Ručni unos"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div id="cilj-dana"><div id="cilj-linija"></div><div id="cilj-opis"><span id="cilj-tekst"></span><span id="cilj-ostalo"></span></div></div>
+      <div id="krofne"></div>
+      <button id="gotovo" hidden>Gotovo</button>
+    </div>
+    <aside><p class="naslov">Današnje sesije</p><div id="dan-sesije"></div></aside>
   </section>
 
   <section id="unos" hidden>
@@ -179,18 +48,24 @@
     <div class="period"><button id="prethodni" aria-label="Prethodni mesec">‹</button><b id="naslov-meseca"></b><button id="sledeci" aria-label="Sledeći mesec">›</button></div>
     <div class="dani"><span>Po</span><span>Ut</span><span>Sr</span><span>Če</span><span>Pe</span><span>Su</span><span>Ne</span></div>
     <div id="kalendar" class="dani"></div>
-    <div id="dan-unosi"></div>
-    <div id="detalji" class="kartica">
-      <div id="t-akt" class="tocak siroki"></div>
-      <div class="tockovi">
-        <div><small>Početak</small><div class="par"><div class="tocak" id="t-sati"></div><b>:</b><div class="tocak" id="t-min"></div></div></div>
-        <div><small>Trajanje (min)</small><div class="par"><div class="tocak" id="t-trajanje"></div></div></div>
-      </div>
-      <button id="dodaj">Dodaj</button>
+    <div id="detalji">
+      <p class="naslov">Aktivnost</p>
+      <div id="c-akt" class="cipovi"></div>
+      <p class="naslov">Trajanje (min)</p>
+      <div id="c-trajanje" class="cipovi"></div>
+      <div id="okvir-trajanje" class="tockovi" hidden><div class="tocak" id="t-trajanje"></div></div>
+      <button id="pocetak" aria-expanded="false">Početak<b id="pocetak-vreme"></b></button>
+      <div id="okvir-vreme" class="tockovi" hidden><div class="par"><div class="tocak" id="t-sati"></div><b>:</b><div class="tocak" id="t-min"></div></div></div>
+      <button id="dodaj"></button>
+      <p class="naslov" id="naslov-dana"></p>
+      <div id="dan-unosi"></div>
     </div>
   </section>
 
-  <section id="analitika" hidden><h1>Analitika</h1><div id="periodi"><button data-tip="dan">Dan</button><button data-tip="nedelja">Nedelja</button><button data-tip="mesec">Mesec</button><button data-tip="godina">Godina</button><button data-tip="sve">Sve</button><button data-tip="zanimljivosti">Zanimljivosti</button></div><div id="izvestaj"></div><div id="balon" hidden></div></section>
+  <section id="analitika" hidden>
+    <div class="glava"><h1>Analitika</h1><button id="pehar" class="okruglo" data-tip="zanimljivosti" aria-label="Zanimljivosti"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v5M8 21h8"/></svg></button></div>
+    <div id="periodi"><button data-tip="dan">Dan</button><button data-tip="nedelja" aria-label="Nedelja">Ned</button><button data-tip="mesec" aria-label="Mesec">Mes</button><button data-tip="godina" aria-label="Godina">God</button><button data-tip="sve">Sve</button></div>
+    <div id="izvestaj"></div><div id="balon" hidden></div></section>
 
   <section id="opcije" hidden>
     <h1>Opcije</h1>
@@ -210,14 +85,14 @@
   <button data-ekran="opcije"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Opcije</button>
 </nav>
 <div id="sloj" role="dialog" aria-modal="true"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script src="app.js"></script>
-<script src="istorija.js"></script>
-<script src="analitika.js"></script>
-<script src="zanimljivosti.js"></script>
-<script src="unos.js"></script>
-<script src="aktivnosti.js"></script>
-<script src="csv.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/istorija.js"></script>
+<script src="js/analitika.js"></script>
+<script src="js/zanimljivosti.js"></script>
+<script src="js/unos.js"></script>
+<script src="js/aktivnosti.js"></script>
+<script src="js/csv.js"></script>
 </body>
 </html>

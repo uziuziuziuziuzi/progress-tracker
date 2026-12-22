@@ -1,0 +1,222 @@
+/* ---------- boje i osnova ---------- */
+:root{
+  --bg:#101114; --card:#1D1A26; --track:#2C2838; --bar:#17151F;
+  --accent:#A78BFA; --text:#F2EFF5; --muted:#AAA2B5;
+  --save:#4ADE80; --delete:#F87171; --gold:#FBBF24; --orange:#FB923C;
+}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;text-transform:uppercase;touch-action:pan-x pan-y}
+
+:root{--f:1.4}                /* jedino mesto za veličinu slova: veći broj = veća slova */
+*{box-sizing:border-box}
+body{font-size:calc(11.5px*var(--f))}
+[hidden]{display:none!important}
+button,input{font:inherit;text-transform:uppercase;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+small{font-size:max(13px,calc(9.3px*var(--f)))}
+
+/* ---------- raspored ---------- */
+main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 110px);text-align:center}
+h1{font-size:calc(20px*var(--f));line-height:1.1;margin:0}
+main>section>h1{margin:6px 0 20px}
+.glava{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;margin-bottom:16px}
+.okruglo{position:absolute;right:0;top:50%;translate:0 -50%;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--accent);display:grid;place-items:center}
+.okruglo svg{width:22px;height:22px}
+.naslov{margin:0 0 6px;color:var(--muted);font-size:calc(10px*var(--f));text-align:left}
+.okruglo svg,nav svg,.red svg,.izbor svg,.mreza svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- prijava ---------- */
+form{display:flex;flex-direction:column;gap:12px;max-width:320px;margin:0 auto}
+form h1{margin:24px 0}
+label{color:var(--muted)}
+input,form button,#odjava{min-height:52px;border:2px solid var(--track);border-radius:14px}
+input{background:var(--card);color:var(--text);font-size:calc(12.5px*var(--f));text-align:center}
+form button{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+form button.tiho,#odjava{background:none;border-color:var(--track);color:var(--muted)}
+
+/* ---------- tajmeri ---------- */
+#datum{color:var(--muted);font-size:calc(10.7px*var(--f))}
+#danas{font-size:calc(30px*var(--f));line-height:1.05;font-variant-numeric:tabular-nums}
+#cilj-linija{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--track)}
+#cilj-linija i{flex:none;height:100%}
+#cilj-opis{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:calc(10px*var(--f))}
+#cilj-dana.ostvaren #cilj-opis{color:var(--gold);font-weight:700}
+#cilj-dana.ostvaren #cilj-linija{background:var(--gold)}
+#cilj-dana.ostvaren #cilj-linija i{display:none}
+#krofne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;margin:24px 0 26px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.krofna{container-type:inline-size;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:var(--text);touch-action:manipulation}
+.prsten{container-type:inline-size;position:relative;display:block;flex:none;width:min(90cqw,122px);aspect-ratio:1}
+.prsten>svg{display:block;width:100%;height:100%}
+.sredina{position:absolute;inset:0;display:grid;place-items:center}
+.sredina svg{width:34cqw;height:34cqw}
+.vreme{font-size:23.5cqw;font-variant-numeric:tabular-nums}
+/* --n je dužina najduže reči: duga reč smanjuje font, a više reči ide u dva reda */
+.ime{max-width:100%;font-size:max(9px,min(calc(10px*var(--f)),calc(100cqw/(var(--n,6)*.74))));line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+.krofna .vreme,.krofna.aktivna .sredina svg{display:none}
+.krofna.aktivna .vreme{display:block}
+.krofna.aktivna:not(.pauzirana) .prsten{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--b) 35%,transparent))}
+.krofna.pauzirana .vreme{color:var(--muted);animation:trepni 1.2s ease-in-out infinite}
+@keyframes trepni{50%{opacity:.2}}
+.uredjivanje .krofna{touch-action:none;cursor:grab;animation:tresi .28s ease-in-out infinite alternate}
+.uredjivanje .krofna:nth-child(even){animation-delay:-.14s}
+@keyframes tresi{from{rotate:-2deg}to{rotate:2deg}}
+.krofna.vuce{z-index:3;animation:none!important;cursor:grabbing;opacity:.9}
+@media(prefers-reduced-motion:reduce){.uredjivanje .krofna{animation:none;outline:2px dashed var(--muted)}}
+#gotovo{margin:0 0 24px;min-height:44px;padding:0 28px;border:0;border-radius:22px;background:var(--accent);color:var(--bg);font-weight:700}
+#dan-sesije:empty::after{content:'Još nema sesija';display:block;padding:10px 0;color:var(--muted);text-align:left}
+
+/* ---------- red sesije (tajmeri, ručni unos, istorija) ---------- */
+.stavka{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 0;border:0;border-top:1px solid var(--track);background:none;text-align:left}
+.stavka:first-child,h3+.stavka{border-top:0}
+.stavka i{width:10px;height:10px;border-radius:50%;background:var(--b)}
+.stavka small{display:block;color:var(--muted)}
+.stavka b{font-size:calc(10.7px*var(--f))}
+.stavka>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#sesije{max-width:420px;margin:0 auto;text-align:left}
+#sesije h3{margin:22px 0 4px;color:var(--muted);font-size:calc(10px*var(--f))}
+#jos{width:100%;min-height:52px;margin-top:12px;border:1px solid var(--track);border-radius:14px;background:none;color:var(--muted)}
+
+/* ---------- donja traka ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;background:var(--bar);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:max(13px,calc(9.3px*var(--f)))}
+nav button.ovde{color:var(--accent)}
+nav svg{width:26px;height:26px}
+
+/* ---------- prozor preko ekrana ---------- */
+#sloj{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;
+  background:rgba(16,17,20,.6);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+#sloj.otvoren{opacity:1;visibility:visible;transition-duration:.25s}
+#sloj h2{margin:0;font-size:calc(17px*var(--f));line-height:1.25;max-width:320px}
+#sloj .krofna{width:260px;max-width:100%;transform:scale(.85);transition:transform .25s}
+#sloj .prsten{width:100%}
+#sloj .krofna .ime{display:none}
+#sloj.otvoren .krofna{transform:none}
+.red{display:flex;gap:20px}
+.red button{width:68px;height:68px;border-radius:50%;border:0;color:var(--bg);font-weight:700;display:grid;place-items:center}
+.red svg{width:30px;height:30px;stroke-width:2.5}
+#sloj input{width:140px}
+@media(prefers-reduced-motion:reduce){#sloj,#sloj .krofna{transition:none!important}}
+#sloj form{width:100%;max-width:360px;max-height:100%;overflow-y:auto;gap:12px}
+#sloj form>*{flex:none}
+#sloj form h2{max-width:none}
+#sloj form label{display:flex;flex-direction:column;gap:4px}
+#sloj form input{width:100%;min-height:48px}
+.brzo{display:flex;gap:8px}
+.brzo button{flex:1}
+#sloj form button.brisi{min-height:44px;border:0;background:none;color:var(--delete)}
+
+/* ---------- opcije ---------- */
+.meni{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto}
+.meni button{min-height:56px;border:0;border-radius:14px;background:var(--card);color:var(--text)}
+#odjava{margin-top:32px;padding:0 24px}
+
+/* ---------- analitika ---------- */
+#analitika{max-width:420px;margin:0 auto;min-height:70vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+#pehar{color:var(--gold)}
+#pehar.ovde{outline:2px solid var(--gold)}
+#periodi{display:flex;padding:4px;margin-bottom:12px;border-radius:14px;background:var(--card)}
+#periodi button{flex:1;min-height:40px;padding:0;border:0;border-radius:11px;background:none;color:var(--muted);font-size:calc(10px*var(--f))}
+#periodi button.ovde{background:var(--track);color:var(--text);font-weight:700}
+.period{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:calc(13px*var(--f))}
+.period button{width:44px;height:44px;border:0;background:none;color:var(--accent);font-size:calc(19px*var(--f));line-height:1}
+.period button:first-child{margin-left:-12px}.period button:last-child{margin-right:-12px}
+.brojke{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:20px;color:var(--muted);font-size:max(13px,calc(9.3px*var(--f)))}
+.brojke b{display:block;color:var(--text);font-size:calc(15.7px*var(--f))}
+.natpis{display:flex;justify-content:space-between;color:var(--muted);font-size:max(13px,calc(9.3px*var(--f)))}
+.natpis span+span::before{content:'';display:inline-block;width:20px;margin-right:8px;border-top:2px dashed;vertical-align:middle}
+.graf{position:relative;margin:12px 0 26px}
+.stubici{display:flex;gap:var(--razmak,10px);height:168px}
+.stubici>span{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.stub{flex:none;display:flex;flex-direction:column-reverse;gap:2px;width:100%;max-width:44px;height:calc(var(--v)*(100% - 24px));border-radius:4px;overflow:hidden}
+.stub i{flex:var(--d) 1 0;min-height:0}
+.stubici small{flex:none;height:24px;line-height:28px;color:var(--muted);white-space:nowrap}
+.linija-cilja{position:absolute;left:0;right:0;bottom:calc(24px + var(--v)*(100% - 24px));border-top:2px dashed var(--muted);opacity:.7;pointer-events:none}
+.udeo{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
+.pita{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-content:center;color:var(--muted);font-size:max(13px,calc(9.3px*var(--f)))}
+.pita::before{content:'';position:absolute;inset:15px;border-radius:50%;background:var(--bg)}
+.pita div{position:relative}
+.pita b{display:block;color:var(--text);font-size:calc(12.8px*var(--f));white-space:nowrap}
+.drzi{cursor:pointer}
+.udeo ul{list-style:none;margin:0;padding:0;font-size:calc(10px*var(--f))}
+.udeo li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3.5px 0;text-align:left}
+.udeo li i{width:10px;height:10px;border-radius:50%;background:var(--b)}
+.udeo li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.udeo li b{font-variant-numeric:tabular-nums}
+#balon{position:fixed;z-index:6;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:10px;padding:8px 12px;font-weight:700;pointer-events:none;white-space:nowrap}
+
+/* ---------- zanimljivosti ---------- */
+.kartica{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;color:var(--muted);font-size:calc(10.7px*var(--f))}
+.kartica b{display:block;color:var(--text);font-size:calc(17px*var(--f))}
+.dve{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.trofeji{border:2px solid var(--gold);color:var(--gold)}
+.trofeji b{color:var(--gold)}
+.mreza{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin:14px 0;font-size:max(13px,calc(9.3px*var(--f)))}
+.mreza div{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);opacity:.4}
+.mreza div.ima{color:var(--orange);opacity:1}
+.mreza svg{width:36px;height:36px;stroke-width:1.8}
+
+/* ---------- ručni unos ---------- */
+#unos{max-width:420px;margin:0 auto}
+.dani{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;color:var(--muted);font-size:max(13px,calc(9.3px*var(--f)))}
+#kalendar{margin-bottom:14px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#kalendar button{height:40px;padding:0;border:2px solid transparent;border-radius:11px;background:none;color:var(--text);font-size:calc(10.7px*var(--f));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
+#kalendar button.ovde{border-color:var(--accent);background:var(--card)}
+#kalendar button:disabled{color:var(--muted);opacity:.55}
+#kalendar i{width:5px;height:5px;border-radius:50%}
+.cipovi{display:flex;gap:8px;margin:0 -20px 16px;padding:2px 20px;overflow-x:auto;scrollbar-width:none}
+.cipovi::-webkit-scrollbar{display:none}
+.cipovi button{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:13px;background:var(--card);color:var(--muted);font-size:calc(10.7px*var(--f));white-space:nowrap}
+.cipovi button.ovde{background:var(--b,var(--accent));color:var(--bg);font-weight:700}
+#c-trajanje{gap:6px}
+#c-trajanje button{flex:1 0 auto;padding:0 8px}
+#pocetak{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin-bottom:16px;padding:0 16px;border:0;border-radius:14px;background:var(--card);color:var(--muted);font-size:calc(10px*var(--f))}
+#pocetak b{color:var(--text);font-size:calc(17px*var(--f));font-variant-numeric:tabular-nums}
+#dodaj{width:100%;min-height:54px;margin-bottom:26px;padding:6px 14px;border:0;border-radius:14px;background:var(--accent);color:var(--bg);font-weight:700}
+
+/* ---------- točkići ---------- */
+.tockovi{display:flex;justify-content:space-around;margin:0 0 16px}
+.par{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px}
+.tocak{width:64px;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:80px 0;cursor:pointer;
+  color:var(--text);font-size:calc(17px*var(--f));border-radius:12px;background:linear-gradient(transparent 80px,var(--track) 80px 120px,transparent 120px);
+  -webkit-mask-image:linear-gradient(transparent,#000 35% 65%,transparent);mask-image:linear-gradient(transparent,#000 35% 65%,transparent)}
+.tocak::-webkit-scrollbar{display:none}
+.tocak div{height:40px;line-height:40px;scroll-snap-align:center}
+.tocak.siroki{width:100%;height:120px;padding:40px 0;font-size:calc(13px*var(--f));margin:0;
+  background:linear-gradient(transparent 40px,var(--track) 40px 80px,transparent 80px);
+  -webkit-mask-image:linear-gradient(transparent,#000 25% 75%,transparent);mask-image:linear-gradient(transparent,#000 25% 75%,transparent)}
+.tocak.siroki div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px;font-weight:700}
+#zan-filter{margin:10px 0}
+
+/* ---------- izbor ikonice i boje ---------- */
+.izbor{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#sloj .izbor button{width:36px;height:36px;min-height:0;padding:6px;border:2px solid transparent;border-radius:50%;background:none}
+#sloj .izbor button.ovde{border-color:var(--text)}
+.izbor svg{width:100%;height:100%}
+.izbor button:disabled{opacity:.2;cursor:not-allowed}
+
+/* iznad prozora (5) i balona (6), da se greška uvek vidi */
+#poruka{position:fixed;z-index:7;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 32px));padding:12px 18px;border:1px solid var(--track);border-radius:14px;background:var(--card);color:var(--text);font-size:calc(10px*var(--f));text-align:center;pointer-events:none}
+#poruka:empty{display:none}
+body:has(#sloj.otvoren) #poruka{bottom:calc(env(safe-area-inset-bottom) + 20px)}
+
+@media(min-width:640px){#krofne{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 14px}}
+
+/* ---------- računar: meni levo, krofne u sredini, današnje sesije desno ---------- */
+@media(min-width:1000px){
+  nav{top:0;right:auto;width:190px;flex-direction:column;gap:6px;padding:36px 16px}
+  nav button{flex:none;flex-direction:row;gap:12px;padding:12px;border-radius:12px;font-size:calc(11.5px*var(--f))}
+  nav button.ovde{background:var(--card)}
+  nav svg{width:24px;height:24px}
+  body:has(nav:not([hidden])){padding-left:190px}
+  main{padding-bottom:48px}
+  main:has(#home:not([hidden])){max-width:none;padding:0}
+  #home{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100vh}
+  .sred{width:100%;max-width:680px;margin:0 auto;padding:40px 40px 48px}
+  #home aside{padding:44px 24px;border-left:1px solid var(--track)}
+  #krofne{gap:34px 14px;margin-top:44px}
+  .cipovi{flex-wrap:wrap;margin-inline:0;padding-inline:0}
+  #poruka{bottom:32px}
+  body:has(nav:not([hidden])) #poruka{left:calc(50% + 95px)}
+}
