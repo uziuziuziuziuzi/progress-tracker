@@ -44,6 +44,13 @@ function prikazi(ekran) {
   nav.hidden = ekran.startsWith('forma');
   const tab = ekran === 'istorija' || ekran === 'aktivnosti' ? 'opcije' : ekran === 'unos' ? 'home' : ekran;
   for (const b of nav.children) b.classList.toggle('ovde', b.dataset.ekran === tab);
+  if (ekran === 'opcije') osveziOpcije();
+}
+// Vrednosti desno u OPCIJAMA: broj aktivnosti i dnevni cilj.
+function osveziOpcije() {
+  const m = ciljDana % 60;
+  el('broj-akt').textContent = aktivnosti.length || '';
+  el('vrednost-cilja').textContent = `${Math.floor(ciljDana / 60)}h${m ? ` ${m}m` : ''}`;
 }
 
 async function saljiFormu(forma, posao) {
@@ -82,7 +89,7 @@ el('nazad').addEventListener('click', () => { prikazi('forma-mejl'); poruka('');
 el('odjava').addEventListener('click', async () => {
   zatvori();
   await db.auth.signOut({ scope: 'local' });
-  aktivnosti = []; sveAktivnosti = []; sveSesije = []; postavi([]);
+  aktivnosti = []; sveAktivnosti = []; sveSesije = []; meseci.clear(); postavi([]);
   el('krofne').replaceChildren();
   prikazi('forma-mejl'); poruka('');
 });
@@ -202,7 +209,7 @@ function krofna(a) {
       <span class="sredina">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="${IKONE[a.icon] || IKONE.star}"/></svg>
-        <b class="vreme"></b>
+        <span class="sat"><b class="vreme"></b><b class="sek"></b></span>
       </span>
     </span>
     <b class="ime"></b>`;
@@ -256,6 +263,13 @@ function crtajDanas() {
   potpisDana = potpis;               // pamtimo tek kad je crtanje uspelo
 }
 
+// Sat u krofni: hh:mm i ispod sekunde. Ovde se minuti ne zaokružuju, jer se sekunde vide.
+function upisiSat(krofna, s) {
+  const sek = trajanje(s), dva = n => String(n).padStart(2, '0');
+  krofna.querySelector('.vreme').textContent = `${dva(Math.floor(sek / 3600))}:${dva(Math.floor(sek / 60) % 60)}`;
+  krofna.querySelector('.sek').textContent = dva(sek % 60);
+}
+
 // Menja samo brojke i prstenove; dugmad ostaju ista.
 function osvezi() {
   let ukupno = 0;
@@ -273,7 +287,7 @@ function osvezi() {
     luk.setAttribute('stroke-dasharray', `${procenat} 100`);
     dugme.classList.toggle('aktivna', !!aktivna);
     dugme.classList.toggle('pauzirana', aktivna?.status === 'paused');
-    dugme.querySelector('.vreme').textContent = aktivna ? hhmm(trajanje(aktivna)) : '';
+    if (aktivna) upisiSat(dugme, aktivna);
     dugme.setAttribute('aria-label', `${a.name}, ${hhmm(danas)}${aktivna?.status === 'running' ? ', radi' : ''}`);
     ukupno += danas;
   }
@@ -286,7 +300,7 @@ function osvezi() {
   const velika = el('sloj').querySelector('.krofna');
   if (!velika) return;
   velika.className = mala.className;   // "pauzirana" uključuje treptanje
-  velika.querySelector('.vreme').textContent = mala.querySelector('.vreme').textContent;
+  upisiSat(velika, aktivnaZa(otvorena));
   for (const atr of ['stroke-dasharray', 'style'])
     velika.querySelector('.napredak').setAttribute(atr, mala.querySelector('.napredak').getAttribute(atr));
 }
@@ -300,7 +314,7 @@ function otisak() {
   const radi = sesije.find(s => s.status === 'running');
   const ukupno = sesije.reduce((z, s) => z + trajanje(s), 0);
   const moje = radi ? sesije.reduce((z, s) => z + (s.activity_id === radi.activity_id ? trajanje(s) : 0), 0) : 0;
-  return [danasISO(), ...[radi ? trajanje(radi) : 0, moje, ukupno].map(hhmm), ukupno >= ciljDana * 60].join();
+  return [danasISO(), ...[moje, ukupno].map(hhmm), ukupno >= ciljDana * 60].join();
 }
 
 // Pored onoga što se vidi, pamtimo i poslednje stanje potvrđeno u bazi.
@@ -531,15 +545,29 @@ async function ucitaj() {
 }
 
 let sledecaPodela = 0;
-setInterval(() => {
+function proveriPrikaz() {
   if (el('home').hidden || document.hidden || !aktivnosti.length) return;
   if (otisak() !== prikazano) osvezi();
+  // Svake sekunde menja se samo sat tajmera koji radi (mala i uvećana krofna).
+  const radi = sesije.find(s => s.status === 'running');
+  if (radi) for (const k of document.querySelectorAll(`.krofna[data-id="${radi.activity_id}"]`)) upisiSat(k, radi);
   // Prošla je ponoć: podeli tajmer i skloni jučerašnje sesije (bez veze probaj ponovo za minut).
   if (!pitanje && !naCekanju && Date.now() > sledecaPodela && sesije.some(x => x.local_date < danasISO())) {
     sledecaPodela = Date.now() + 60000;
     radnja(async lista => lista);
   }
-}, 1000);
+}
+
+// Sledeći otkucaj pada tačno kad se promeni sekunda, da nijedna ne bude preskočena.
+function otkucaj() {
+  try { proveriPrikaz(); }
+  finally {                                          // sat ne sme da stane ni ako crtanje jednom pukne
+    const radi = sesije.find(s => s.status === 'running');
+    const proslo = radi ? (Date.now() - Date.parse(radi.resumed_at) + 500) % 1000 : 0;
+    setTimeout(otkucaj, 1010 - Math.max(0, proslo));
+  }
+}
+otkucaj();
 
 // Kad se vratiš u aplikaciju (npr. posle upisa na drugom uređaju), osveži prikaz.
 function osveziPriPovratku() {

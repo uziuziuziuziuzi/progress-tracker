@@ -1,5 +1,5 @@
 // Ručni unos: kalendar -> dan -> aktivnost -> trajanje -> početak.
-let unosiMeseca = [];
+let unosiMeseca;                                     // undefined = mesec se još čita
 let mesec, izabranDan, tocakSati, tocakMin, tocakTrajanje;
 const unos = { akt: null, sati: 0, min: 0, trajanje: 30, diranoVreme: false };   // ono što je trenutno izabrano
 const VISINA = 40;                                  // visina jednog reda točkića (px)
@@ -138,62 +138,81 @@ function prikaziIzbor() {
   el('dodaj').disabled = !a;
 }
 
+// Meseci koje smo već pročitali: prelazak je trenutan, a sveže stanje stiže u pozadini.
+const meseci = new Map();                            // '2026-12' -> sesije
+const pomeriMesec = (m, korak) => {
+  const [g, n] = m.split('-').map(Number);
+  return new Date(Date.UTC(g, n - 1 + korak, 1)).toISOString().slice(0, 7);
+};
+async function citajMesec(m) {
+  const stavke = await proveri(db.from('sessions').select('*')
+    .gte('local_date', m + '-01').lt('local_date', pomeriMesec(m, 1) + '-01').order('id'));
+  meseci.set(m, stavke);
+  return stavke;
+}
+
 async function crtajKalendar() {
+  const trazen = mesec, poznato = meseci.get(trazen);
+  nacrtajMesec(poznato);                             // odmah, bez čekanja na bazu
+  try {
+    const stavke = await citajMesec(trazen);
+    if (trazen === mesec && JSON.stringify(stavke) !== JSON.stringify(poznato)) nacrtajMesec(stavke);
+  } catch (e) { return greska(e, NIJE_UCITANO); }
+  // Susedne mesece čitamo unapred.
+  for (const m of [pomeriMesec(trazen, -1), pomeriMesec(trazen, 1)])
+    if (!meseci.has(m) && m <= danasISO().slice(0, 7)) citajMesec(m).catch(() => {});
+}
+
+// Bez "stavke" (mesec još nije pročitan) crta samo dane, bez tačkica.
+function nacrtajMesec(stavke) {
   const [g, m] = mesec.split('-').map(Number);
   const brojDana = new Date(Date.UTC(g, m, 0)).getUTCDate();
   const prazno = (new Date(Date.UTC(g, m - 1, 1)).getUTCDay() + 6) % 7;   // ponedeljak prvi
-  const trazen = mesec;
-  try {
-    const stavke = await proveri(db.from('sessions').select('*')
-      .gte('local_date', mesec + '-01').lte('local_date', `${mesec}-${brojDana}`));
-    if (trazen !== mesec) return;                    // u međuvremenu je izabran drugi mesec
-    const cilj = ciljDana * 60;
-    const zbir = {};
-    for (const s of stavke) zbir[s.local_date] = (zbir[s.local_date] || 0) + trajanje(s);
+  const cilj = ciljDana * 60, zbir = {};
+  for (const s of stavke || []) zbir[s.local_date] = (zbir[s.local_date] || 0) + trajanje(s);
 
-    el('naslov-meseca').textContent = format(mesec + '-01', { month: 'long', year: 'numeric' });
-    el('sledeci').disabled = mesec >= danasISO().slice(0, 7);
-    const celije = [...Array(prazno)].map(() => document.createElement('span'));
-    for (let d = 1; d <= brojDana; d++) {
-      const datum = `${mesec}-${String(d).padStart(2, '0')}`;
-      const b = document.createElement('button');
-      b.textContent = d;
-      b.disabled = datum > danasISO();               // budući dani: bez tačkice
-      if (!b.disabled) {
-        const boja = !zbir[datum] ? 'var(--delete)' : zbir[datum] >= cilj ? 'var(--save)' : 'var(--gold)';
-        const tacka = document.createElement('i');
-        tacka.style.background = boja;
-        b.append(tacka);
-      }
-      b.classList.toggle('ovde', datum === izabranDan);
-      b.addEventListener('click', () => {
-        izabranDan = datum;
-        for (const x of el('kalendar').children) x.classList.toggle('ovde', x === b);
-        el('detalji').hidden = false;
-        crtajDan();
-      });
-      celije.push(b);
+  el('naslov-meseca').textContent = format(mesec + '-01', { month: 'long', year: 'numeric' });
+  el('sledeci').disabled = mesec >= danasISO().slice(0, 7);
+  const celije = [...Array(prazno)].map(() => document.createElement('span'));
+  for (let d = 1; d <= brojDana; d++) {
+    const datum = `${mesec}-${String(d).padStart(2, '0')}`;
+    const b = document.createElement('button');
+    b.textContent = d;
+    b.disabled = datum > danasISO();                 // budući dani: bez tačkice
+    if (!b.disabled) {
+      const tacka = document.createElement('i');
+      if (stavke) tacka.style.background = !zbir[datum] ? 'var(--delete)' : zbir[datum] >= cilj ? 'var(--save)' : 'var(--gold)';
+      b.append(tacka);
     }
-    el('kalendar').replaceChildren(...celije);
-    unosiMeseca = stavke;
-    crtajDan();
-  } catch (e) { greska(e, NIJE_UCITANO); }
+    b.classList.toggle('ovde', datum === izabranDan);
+    b.addEventListener('click', () => {
+      izabranDan = datum;
+      for (const x of el('kalendar').children) x.classList.toggle('ovde', x === b);
+      el('detalji').hidden = false;
+      crtajDan();
+    });
+    celije.push(b);
+  }
+  el('kalendar').replaceChildren(...celije);
+  unosiMeseca = stavke;
+  crtajDan();
 }
 
 // Šta je već uneto za izabrani dan.
 function crtajDan() {
-  const stavke = unosiMeseca.filter(s => s.local_date === izabranDan && s.status === 'saved')
+  const stavke = (unosiMeseca || []).filter(s => s.local_date === izabranDan && s.status === 'saved')
     .sort((a, b) => (a.started_at || '').localeCompare(b.started_at || ''));
-  el('naslov-dana').textContent = !izabranDan ? '' : stavke.length
+  el('naslov-dana').textContent = !izabranDan || !unosiMeseca ? '' : stavke.length
     ? `Uneto ${format(izabranDan, { day: 'numeric', month: 'short' })} · ${hm(zbirSek(stavke))}` : 'Za ovaj dan još nema sesija';
   el('dan-unosi').replaceChildren(...stavke.map(redSesije));
 }
 
 function promeniMesec(korak) {
-  const [g, m] = mesec.split('-').map(Number);
-  mesec = new Date(Date.UTC(g, m - 1 + korak, 1)).toISOString().slice(0, 7);
+  mesec = pomeriMesec(mesec, korak);
   izabranDan = null; el('detalji').hidden = true; el('dan-unosi').replaceChildren();    // prvo izaberi dan u novom mesecu
   crtajKalendar();
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches)
+    el('kalendar').animate([{ transform: `translateX(${korak * 40}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'ease-out' });
 }
 el('prethodni').addEventListener('click', () => promeniMesec(-1));
 el('sledeci').addEventListener('click', () => promeniMesec(1));
@@ -216,13 +235,15 @@ el('dodaj').addEventListener('click', async () => {
   let od;
   const k = el('kalendar');
   k.addEventListener('pointerdown', e => od = { x: e.clientX, y: e.clientY });
-  k.addEventListener('pointerup', e => {
+  // Mesec se menja čim prst pređe dovoljno, ne čeka se da ga podigneš.
+  k.addEventListener('pointermove', e => {
     if (!od) return;
     const dx = e.clientX - od.x, dy = e.clientY - od.y;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < 2 * Math.abs(dy)) return;
     od = null;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
     if (dx < 0 && mesec >= danasISO().slice(0, 7)) return;   // u budućnost se ne ide
     promeniMesec(dx > 0 ? -1 : 1);
   });
+  addEventListener('pointerup', () => od = null);
   k.addEventListener('pointercancel', () => od = null);
 }

@@ -6,7 +6,7 @@
 }
 body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;text-transform:uppercase;touch-action:pan-x pan-y}
 
-:root{--f:1.4}                /* jedino mesto za veličinu slova: veći broj = veća slova */
+:root{--f:1.6}                /* jedino mesto za veličinu slova: veći broj = veća slova */
 *{box-sizing:border-box}
 body{font-size:calc(11.5px*var(--f))}
 [hidden]{display:none!important}
@@ -17,14 +17,17 @@ button:disabled{opacity:.5}
 small{font-size:max(13px,calc(9.3px*var(--f)))}
 
 /* ---------- raspored ---------- */
-main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 110px);text-align:center}
+/* Puna traka na vrhu, u boji pozadine: bez nje iOS 26 zamuti vrh ekrana.
+   Zato u index.html ne sme da se vrati "apple-mobile-web-app-status-bar-style". */
+#vrh{position:fixed;top:0;left:0;right:0;z-index:3;height:calc(env(safe-area-inset-top) + 12px);background-color:var(--bg);pointer-events:none}
+main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 110px);text-align:center}
 h1{font-size:calc(20px*var(--f));line-height:1.1;margin:0}
 main>section>h1{margin:6px 0 20px}
 .glava{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;margin-bottom:16px}
 .okruglo{position:absolute;right:0;top:50%;translate:0 -50%;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--accent);display:grid;place-items:center}
 .okruglo svg{width:22px;height:22px}
 .naslov{margin:0 0 6px;color:var(--muted);font-size:calc(10px*var(--f));text-align:left}
-.okruglo svg,nav svg,.red svg,.izbor svg,.mreza svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.okruglo svg,nav svg,.grupa svg,.red svg,.izbor svg,.mreza svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- prijava ---------- */
 form{display:flex;flex-direction:column;gap:12px;max-width:320px;margin:0 auto}
@@ -44,19 +47,21 @@ form button.tiho,#odjava{background:none;border-color:var(--track);color:var(--m
 #cilj-dana.ostvaren #cilj-opis{color:var(--gold);font-weight:700}
 #cilj-dana.ostvaren #cilj-linija{background:var(--gold)}
 #cilj-dana.ostvaren #cilj-linija i{display:none}
-#krofne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;margin:24px 0 26px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#krofne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 6px;margin:22px 0 24px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .krofna{container-type:inline-size;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:var(--text);touch-action:manipulation}
-.prsten{container-type:inline-size;position:relative;display:block;flex:none;width:min(90cqw,122px);aspect-ratio:1}
+.prsten{container-type:inline-size;position:relative;display:block;flex:none;width:min(94cqw,122px);aspect-ratio:1}
 .prsten>svg{display:block;width:100%;height:100%}
 .sredina{position:absolute;inset:0;display:grid;place-items:center}
 .sredina svg{width:34cqw;height:34cqw}
-.vreme{font-size:23.5cqw;font-variant-numeric:tabular-nums}
+.sat{display:grid;justify-items:center;gap:2cqw;line-height:1;font-variant-numeric:tabular-nums}
+.vreme{font-size:23.5cqw}
+.sek{font-size:14cqw;color:var(--b)}
 /* --n je dužina najduže reči: duga reč smanjuje font, a više reči ide u dva reda */
 .ime{max-width:100%;font-size:max(9px,min(calc(10px*var(--f)),calc(100cqw/(var(--n,6)*.74))));line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
-.krofna .vreme,.krofna.aktivna .sredina svg{display:none}
-.krofna.aktivna .vreme{display:block}
+.krofna:not(.aktivna) .sat,.krofna.aktivna .sredina svg{display:none}
 .krofna.aktivna:not(.pauzirana) .prsten{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--b) 35%,transparent))}
-.krofna.pauzirana .vreme{color:var(--muted);animation:trepni 1.2s ease-in-out infinite}
+.krofna.pauzirana .sek{color:inherit}
+.krofna.pauzirana .sat{color:var(--muted);animation:trepni 1.2s ease-in-out infinite}
 @keyframes trepni{50%{opacity:.2}}
 .uredjivanje .krofna{touch-action:none;cursor:grab;animation:tresi .28s ease-in-out infinite alternate}
 .uredjivanje .krofna:nth-child(even){animation-delay:-.14s}
@@ -78,10 +83,10 @@ form button.tiho,#odjava{background:none;border-color:var(--track);color:var(--m
 #jos{width:100%;min-height:52px;margin-top:12px;border:1px solid var(--track);border-radius:14px;background:none;color:var(--muted)}
 
 /* ---------- donja traka ---------- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;background:var(--bar);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;background:var(--bar);padding:10px 0 max(10px,env(safe-area-inset-bottom))}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:max(13px,calc(9.3px*var(--f)))}
 nav button.ovde{color:var(--accent)}
-nav svg{width:26px;height:26px}
+nav svg{width:28px;height:28px}
 
 /* ---------- prozor preko ekrana ---------- */
 #sloj{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;
@@ -110,7 +115,19 @@ nav svg{width:26px;height:26px}
 /* ---------- opcije ---------- */
 .meni{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto}
 .meni button{min-height:56px;border:0;border-radius:14px;background:var(--card);color:var(--text)}
-#odjava{margin-top:32px;padding:0 24px}
+/* "Odjavi se" stoji na dnu ekrana: 130px je razmak koji main ostavlja gore i dole */
+#opcije{display:flex;flex-direction:column;max-width:420px;min-height:calc(100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:0 auto}
+#opcije .naslov{margin:0 4px 8px}
+.grupa{margin-bottom:20px;border-radius:18px;background:var(--card);overflow:hidden}
+.grupa button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0 16px;border:0;background:none;font-weight:700;text-align:left}
+.grupa button+button{border-top:1px solid var(--track)}
+.grupa button:active{background:var(--track)}
+.grupa button:focus-visible{outline-offset:-3px}
+.grupa svg{flex:none;width:24px;height:24px}
+.grupa span{margin-left:auto;color:var(--muted);font-weight:400}
+.grupa button::after{content:'';flex:none;width:8px;height:8px;margin-left:auto;border:solid var(--muted);border-width:2px 2px 0 0;rotate:45deg;opacity:.6}
+.grupa button:has(span)::after{margin-left:0}
+#odjava{margin:auto auto 0;padding:0 24px;border:0;color:var(--delete);font-weight:700}
 
 /* ---------- analitika ---------- */
 #analitika{max-width:420px;margin:0 auto;min-height:70vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
@@ -127,7 +144,7 @@ nav svg{width:26px;height:26px}
 .natpis{display:flex;justify-content:space-between;color:var(--muted);font-size:max(13px,calc(9.3px*var(--f)))}
 .natpis span+span::before{content:'';display:inline-block;width:20px;margin-right:8px;border-top:2px dashed;vertical-align:middle}
 .graf{position:relative;margin:12px 0 26px}
-.stubici{display:flex;gap:var(--razmak,10px);height:168px}
+.stubici{display:flex;gap:var(--razmak,10px);height:clamp(168px,27vh,250px)}
 .stubici>span{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .stub{flex:none;display:flex;flex-direction:column-reverse;gap:2px;width:100%;max-width:44px;height:calc(var(--v)*(100% - 24px));border-radius:4px;overflow:hidden}
 .stub i{flex:var(--d) 1 0;min-height:0}
@@ -144,7 +161,11 @@ nav svg{width:26px;height:26px}
 .udeo li i{width:10px;height:10px;border-radius:50%;background:var(--b)}
 .udeo li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .udeo li b{font-variant-numeric:tabular-nums}
-#balon{position:fixed;z-index:6;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:10px;padding:8px 12px;font-weight:700;pointer-events:none;white-space:nowrap}
+/* Vrednost stoji iznad grafikona, a sve što nije izabrano se priguši. */
+#balon{position:fixed;z-index:6;transform:translate(-50%,-100%);margin-top:-12px;background:var(--text);color:var(--bg);border-radius:12px;padding:9px 14px;font-size:calc(14px*var(--f));line-height:1;font-weight:700;pointer-events:none;white-space:nowrap}
+#balon::after{content:'';position:absolute;left:calc(50% + var(--pomak,0px));top:100%;translate:-50% -1px;border:8px solid transparent;border-top-color:var(--text);border-bottom:0}
+.stubici>span,.udeo li{transition:opacity .12s}
+.bira>:not(.izabran){opacity:.3}
 
 /* ---------- zanimljivosti ---------- */
 .kartica{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;color:var(--muted);font-size:calc(10.7px*var(--f))}
@@ -161,11 +182,11 @@ nav svg{width:26px;height:26px}
 #unos{max-width:420px;margin:0 auto}
 .dani{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;color:var(--muted);font-size:max(13px,calc(9.3px*var(--f)))}
 #kalendar{margin-bottom:14px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-#kalendar button{height:40px;padding:0;border:2px solid transparent;border-radius:11px;background:none;color:var(--text);font-size:calc(10.7px*var(--f));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
+#kalendar button{height:44px;padding:0;border:2px solid transparent;border-radius:11px;background:none;color:var(--text);font-size:calc(10.7px*var(--f));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
 #kalendar button.ovde{border-color:var(--accent);background:var(--card)}
 #kalendar button:disabled{color:var(--muted);opacity:.55}
 #kalendar i{width:5px;height:5px;border-radius:50%}
-.cipovi{display:flex;gap:8px;margin:0 -20px 16px;padding:2px 20px;overflow-x:auto;scrollbar-width:none}
+.cipovi{display:flex;gap:8px;margin:0 -16px 16px;padding:2px 16px;overflow-x:auto;scrollbar-width:none}
 .cipovi::-webkit-scrollbar{display:none}
 .cipovi button{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:13px;background:var(--card);color:var(--muted);font-size:calc(10.7px*var(--f));white-space:nowrap}
 .cipovi button.ovde{background:var(--b,var(--accent));color:var(--bg);font-weight:700}
@@ -205,12 +226,14 @@ body:has(#sloj.otvoren) #poruka{bottom:calc(env(safe-area-inset-bottom) + 20px)}
 
 /* ---------- računar: meni levo, krofne u sredini, današnje sesije desno ---------- */
 @media(min-width:1000px){
+  :root{--f:1.4}
   nav{top:0;right:auto;width:190px;flex-direction:column;gap:6px;padding:36px 16px}
   nav button{flex:none;flex-direction:row;gap:12px;padding:12px;border-radius:12px;font-size:calc(11.5px*var(--f))}
   nav button.ovde{background:var(--card)}
   nav svg{width:24px;height:24px}
   body:has(nav:not([hidden])){padding-left:190px}
   main{padding-bottom:48px}
+  #opcije{min-height:0}
   main:has(#home:not([hidden])){max-width:none;padding:0}
   #home{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100vh}
   .sred{width:100%;max-width:680px;margin:0 auto;padding:40px 40px 48px}

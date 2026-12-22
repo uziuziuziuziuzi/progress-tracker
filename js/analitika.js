@@ -163,17 +163,21 @@ function crtaj() {
     return li;
   }));
 
-  // Šta piše iznad prsta: samo vrednost.
+  // Šta piše iznad grafikona dok držiš prst: [vrednost, mesto, šta se ističe].
   box.querySelector('.stubici').vrednost = (x, y, okvir) => {
-    const s = [...okvir.children];
-    return s[Math.max(0, Math.min(s.length - 1, Math.floor((x - okvir.getBoundingClientRect().left) / okvir.clientWidth * s.length)))].dataset.v;
+    const s = [...okvir.children], r = okvir.getBoundingClientRect();
+    const izabran = s[Math.max(0, Math.min(s.length - 1, Math.floor((x - r.left) / r.width * s.length)))];
+    const i = izabran.getBoundingClientRect();
+    return [izabran.dataset.v, i.left + i.width / 2, r.top, izabran];
   };
   const pita = box.querySelector('.pita');
   if (pita) pita.vrednost = (x, y, okvir) => {
     const r = okvir.getBoundingClientRect();
     // ugao od vrha, u smeru kazaljke, kao procenat kruga
     let ostatak = (Math.atan2(x - r.left - r.width / 2, -(y - r.top - r.height / 2)) / (2 * Math.PI) + 1) % 1 * ukupno;
-    return hm((udeo.find(u => (ostatak -= u.sek) <= 0) || udeo.at(-1)).sek);
+    let i = udeo.findIndex(u => (ostatak -= u.sek) <= 0);
+    if (i < 0) i = udeo.length - 1;
+    return [hm(udeo[i].sek), r.left + r.width / 2, r.top, box.querySelectorAll('.udeo li')[i]];
   };
 }
 
@@ -200,18 +204,28 @@ let cekanje, drzim = null, start = null;
 const balon = el('balon'), ekran = el('analitika');
 
 function prikaziBalon(x, y) {
-  balon.textContent = drzim.vrednost(x, y, drzim);
-  balon.style.left = x + 'px'; balon.style.top = (y - 70) + 'px';
+  const [tekst, sredina, vrh, izabran] = drzim.vrednost(x, y, drzim);
+  balon.textContent = tekst;
   balon.hidden = false;
+  // Ne sme da izađe van ekrana; strelica i tada pokazuje na pravo mesto.
+  const pola = balon.offsetWidth / 2 + 8, levo = Math.max(pola, Math.min(document.documentElement.clientWidth - pola, sredina));
+  balon.style.left = levo + 'px'; balon.style.top = vrh + 'px';
+  balon.style.setProperty('--pomak', sredina - levo + 'px');
+  if (izabran.classList.contains('izabran')) return;
+  skiniIsticanje();
+  izabran.classList.add('izabran'); izabran.parentElement.classList.add('bira');
 }
-function pusti() { clearTimeout(cekanje); drzim = null; balon.hidden = true; }
+function skiniIsticanje() {
+  for (const x of ekran.querySelectorAll('.izabran,.bira')) x.classList.remove('izabran', 'bira');
+}
+function pusti() { clearTimeout(cekanje); if (drzim) skiniIsticanje(); drzim = null; balon.hidden = true; }
 
 ekran.addEventListener('pointerdown', e => {
   start = { x: e.clientX, y: e.clientY, dugo: false };
   const g = e.target.closest('.drzi');
   if (!g) return;
   const aktiviraj = () => { drzim = g; start.dugo = true; prikaziBalon(start.x, start.y); };
-  if (e.pointerType !== 'mouse') cekanje = setTimeout(aktiviraj, 300);   // prst: čekamo, da skrol i swipe rade
+  if (e.pointerType !== 'mouse') cekanje = setTimeout(aktiviraj, 180);   // prst: čekamo, da skrol i swipe rade
   else if (e.button === 0) { e.preventDefault(); aktiviraj(); }          // miš: odmah na pritisak
 });
 addEventListener('pointermove', e => {
@@ -253,7 +267,7 @@ el('cilj').addEventListener('click', async () => {
         const ukupno = tS.get() * 60 + tM.get();       // u bazi se čuvaju minuti
         if (!ukupno) throw new Error('Cilj mora biti bar 1 minut.');
         await proveri(db.from('settings').upsert({ total_goal_min: ukupno }, { onConflict: 'user_id' }));
-        ciljDana = ukupno;
+        ciljDana = ukupno; osveziOpcije();
         zatvori(); poruka('Sačuvano.');
       });
     });
