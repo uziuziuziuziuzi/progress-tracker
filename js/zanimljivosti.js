@@ -20,6 +20,21 @@ function crtajZanimljivosti(box) {
   zanSadrzaj(sadrzaj);
 }
 
+// Prosek za svaki dan u nedelji (0 = ponedeljak), od prve sesije do juče.
+// Računaju se i dani bez rada, da jedan dobar petak ne pobedi deset solidnih utoraka.
+// Današnji dan još traje, pa se ne računa (osim ako je jedini).
+function prosekPoDanima(poDanu) {
+  const zbir = Array(7).fill(0), broj = Array(7).fill(0), danas = danasISO();
+  const prvi = Object.keys(poDanu).sort()[0];
+  if (!prvi) return zbir;
+  const kraj = prvi < danas ? dodaj(danas, -1) : prvi;
+  for (let d = prvi; d <= kraj; d = dodaj(d, 1)) {
+    const n = (new Date(d).getUTCDay() + 6) % 7;
+    zbir[n] += poDanu[d] || 0; broj[n]++;
+  }
+  return zbir.map((z, n) => broj[n] ? z / broj[n] : 0);
+}
+
 function zanSadrzaj(box) {
   if (filter && !sveAktivnosti.some(a => a.id === filter)) filter = null;
   const lista = sveSesije.filter(s => !filter || s.activity_id === filter);
@@ -46,6 +61,7 @@ function zanSadrzaj(box) {
   const dan = Object.entries(poDanu).sort((a, b) => b[1] - a[1])[0];
   const sesija = [...lista].sort((a, b) => trajanje(b) - trajanje(a))[0];
   const omiljeno = Object.entries(doba).sort((a, b) => b[1] - a[1])[0];
+  const prosek = prosekPoDanima(poDanu), najvise = Math.max(...prosek), najDan = prosek.indexOf(najvise);
   const rekord = (naslov, vrednost, ispod = '') => `<div class="kartica">${naslov}<b>${vrednost}</b><small>${ispod}</small></div>`;
   const osvojeno = TROFEJI.filter(([h]) => ukupno >= h * 3600).length;
   const sledeci = TROFEJI[osvojeno]?.[0];
@@ -60,5 +76,11 @@ function zanSadrzaj(box) {
       ${rekord('Najbolji dan', dan ? hm(dan[1]) : '–', dan ? datum(dan[0]) : '')}
       ${rekord('Najduža sesija', sesija ? hm(trajanje(sesija)) : '–', sesija ? datum(sesija.local_date) : '')}
       ${rekord('Najčešće', omiljeno[1] ? omiljeno[0] : '–', omiljeno[1] ? 'doba dana' : '')}
+    </div>
+    <div class="kartica">Najproduktivniji dan u nedelji
+      <b>${najvise ? ['Ponedeljak', 'Utorak', 'Sreda', 'Četvrtak', 'Petak', 'Subota', 'Nedelja'][najDan] : '–'}</b>
+      ${najvise ? `<small>prosečno ${hm(najvise)}</small>
+      <div class="stubici nedeljni">${['Pon', 'Uto', 'Sre', 'Čet', 'Pet', 'Sub', 'Ned'].map((n, i) =>
+        `<span class="${i === najDan ? 'naj' : ''}"><i class="stub" style="--v:${prosek[i] / najvise}"></i><small>${n}</small></span>`).join('')}</div>` : ''}
     </div>`;
 }

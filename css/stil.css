@@ -53,9 +53,10 @@ form button.tiho,#odjava{background:none;border-color:var(--track);color:var(--m
 .prsten>svg{display:block;width:100%;height:100%}
 .sredina{position:absolute;inset:0;display:grid;place-items:center}
 .sredina svg{width:34cqw;height:34cqw}
-.sat{display:grid;justify-items:center;gap:2cqw;line-height:1;font-variant-numeric:tabular-nums}
-.vreme{font-size:23.5cqw}
-.sek{font-size:14cqw;color:var(--b)}
+/* hh:mm je tačno na sredini kruga; sekunde vise ispod i ne pomeraju ga */
+.sat{position:relative;line-height:1;font-variant-numeric:tabular-nums}
+.vreme{display:block;font-size:23.5cqw}
+.sek{position:absolute;top:100%;left:50%;translate:-50% 0;font-size:14cqw;color:var(--b)}
 /* --n je dužina najduže reči: duga reč smanjuje font, a više reči ide u dva reda */
 .ime{max-width:100%;font-size:max(9px,min(calc(10px*var(--f)),calc(100cqw/(var(--n,6)*.74))));line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
 .krofna:not(.aktivna) .sat,.krofna.aktivna .sredina svg{display:none}
@@ -177,6 +178,10 @@ nav svg{width:28px;height:28px}
 .mreza div{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);opacity:.4}
 .mreza div.ima{color:var(--orange);opacity:1}
 .mreza svg{width:36px;height:36px;stroke-width:1.8}
+.nedeljni{height:110px;margin-top:14px}
+.nedeljni .stub{background:var(--track)}
+.nedeljni .naj .stub{background:var(--accent)}
+.nedeljni .naj small{color:var(--text);font-weight:700}
 
 /* ---------- ručni unos ---------- */
 #unos{max-width:420px;margin:0 auto}
